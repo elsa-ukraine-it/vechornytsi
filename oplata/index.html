@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E9EBF5">
+<link rel="preconnect" href="https://tally.so">
+<meta name="robots" content="noindex">
+<title>Оплата внеску · Галицькі вечорниці</title>
+<style>
+@font-face{font-family:Lato;src:url(fonts/Lato-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Lato;src:url(fonts/Lato-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Lato,"Helvetica Neue",Arial,sans-serif;color:#000;background:#fff;font-size:17px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+a{color:#0A3087}
+.head{height:clamp(150px,45vw,225px);background:#C9CDE8 url(img/shapka-m.jpg) center/cover no-repeat}
+main{max-width:744px;margin:0 auto;padding:26px max(22px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+h1{font-size:27px;line-height:1.2;color:#0A3087}
+h2{font-size:20px;line-height:1.25;color:#0A3087;margin-top:34px}
+.lead{margin-top:8px}
+.sum{font-size:42px;font-weight:700;line-height:1.1;margin-top:20px;font-variant-numeric:tabular-nums}
+.who{margin-top:6px;color:#474C59}
+.pay{display:flex;gap:36px;align-items:center;margin-top:20px}
+.act{flex:1 1 auto;max-width:400px;width:100%}
+.go{display:flex;align-items:center;justify-content:center;min-height:58px;background:#0A3087;color:#fff;font-weight:700;font-size:19px;text-decoration:none;border-radius:12px;padding:10px 16px;touch-action:manipulation}
+.go:active{background:#07215E}
+.go:focus-visible{outline:3px solid #9DB2E6;outline-offset:3px}
+.how{font-size:15px;color:#595F6E;margin-top:10px}
+.qr{display:none}
+.rec{margin-top:8px;min-height:240px}
+.rec iframe{display:block;width:calc(100% + 16px);margin:0 -8px;border:0}
+.foot{margin-top:26px;padding-top:18px;border-top:1px solid #E3E6EE;font-size:16px}
+@media (min-width:500px){.head{background-image:url(img/shapka-wide.jpg)}}
+@media (hover:hover) and (pointer:fine) and (min-width:700px){
+.go:hover{background:#082668}
+.qr{display:flex;gap:14px;align-items:center;font-size:15px;color:#595F6E;flex:0 0 280px}
+.qr img{width:138px;height:138px;image-rendering:pixelated;flex:none}}
+</style>
+</head>
+<body>
+<div class="head" role="img" aria-label="Галицькі вечорниці, ELSA Ukraine та ELSA Ternopil"></div>
+<main id="app"></main>
+<script src="rekvizyty.js"></script>
+<script>
+const q = new URLSearchParams(location.search), g = k => (q.get(k) || "").replace(/\s+/g, " ").trim();
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const name = [g("s"), g("n")].filter(Boolean).join(" "), branch = g("b"), stay = g("st"), x = g("x"), sid = g("sid");
+const housed = /^так/i.test(stay), base = /^ні/i.test(stay) ? 1100 : !housed ? 0 : /alumni/i.test(stay) ? 1850 : 1750;
+const nights = !housed ? 0 : /обидві/i.test(x) ? 2 : /^так/i.test(x) ? 1 : 0, sum = base + nights * 750;
+const what = !housed ? "Без проживання" : "З проживанням" + ["", ", одна додаткова ніч", ", дві додаткові ночі"][nights];
+// monobank переводить адресу в нижній регістр, тому кожен байт коментаря кодуємо як %XX
+const pct = s => Array.from(new TextEncoder().encode(s)).map(b => "%" + b.toString(16).toUpperCase().padStart(2, "0")).join("");
+const app = document.getElementById("app");
+if (base) {
+  const note = ["Галицькі вечорниці", name, branch].filter(Boolean).join(", ");
+  const href = `${PAY.link}?a=${sum}&t=${pct(note)}`;
+  const tally = `https://tally.so/embed/${PAY.receipt}?hideTitle=1&transparentBackground=1&alignLeft=1&dynamicHeight=1&sid=${encodeURIComponent(sid)}&name=${encodeURIComponent(name)}`;
+  app.innerHTML = `<h1>Анкету отримали. Залишилася оплата</h1>
+    <p class="sum">${sum} грн</p>
+    <p class="who">${[name, branch].filter(Boolean).map(esc).join("<br>")}<br>${what}</p>
+    <div class="pay"><div class="act"><a class="go" target="_blank" rel="noopener" href="${href}">Оплатити ${sum} грн</a>
+      <p class="how">Apple Pay, Google Pay, Mono Pay або картка будь-якого банку. Сума й коментар уже вписані.</p></div>
+      <div class="qr" id="qr"></div></div>
+    <h2 id="rt" aria-live="polite">Після оплати додайте квитанцію</h2>
+    <div class="rec" id="rec"><iframe data-tally-src="${esc(tally)}" title="Квитанція про оплату" height="240"></iframe></div>
+    <p class="foot">Питання? Пишіть Катерині Мадараш у Telegram: <a href="https://t.me/its_katerynaa">@its_katerynaa</a></p>`;
+  if (matchMedia("(hover:hover) and (pointer:fine) and (min-width:700px)").matches) {
+    const lib = document.createElement("script"); lib.src = "qrcode.js"; document.body.append(lib);
+    lib.onload = () => {
+      const qr = qrcode(0, "L"); qr.addData(href); qr.make();
+      document.getElementById("qr").innerHTML = qr.createImgTag(4, 0) + "<p>Або наведіть камеру телефону й оплатіть з нього</p>";
+    };
+  }
+  // коли квитанцію надіслано, замість форми показуємо власне підтвердження
+  addEventListener("message", e => {
+    if (e.origin !== "https://tally.so" || typeof e.data !== "string" || !e.data.includes("Tally.FormSubmitted")) return;
+    document.querySelector("h1").textContent = "Анкету й квитанцію отримали";
+    document.getElementById("rt").textContent = "Дякуємо! До зустрічі в Тернополі.";
+    document.querySelector(".pay").remove(); document.getElementById("rec").remove(); scrollTo(0, 0);
+  });
+  const w = document.createElement("script"); w.src = "https://tally.so/widgets/embed.js"; w.onload = () => window.Tally && Tally.loadEmbeds();
+  w.onerror = () => document.querySelectorAll("iframe[data-tally-src]").forEach(f => f.src = f.dataset.tallySrc); document.body.append(w);
+} else {
+  app.innerHTML = `<h1>Оплата внеску</h1><p class="lead">Суму внеску рахує анкета. <a href="../">Заповніть її</a>, і після надсилання відкриється ваша сторінка оплати.</p>`;
+}
+</script>
+</body>
+</html>
