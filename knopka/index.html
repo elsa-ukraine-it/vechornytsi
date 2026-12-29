@@ -9,23 +9,39 @@
 <style>
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%}
-body{background:#fff;padding:4px}
-a{display:flex;align-items:center;justify-content:center;height:58px;max-width:420px;background:#0A3087;color:#fff;font:700 19px/1.2 Carlito,Lato,"Helvetica Neue",Arial,sans-serif;text-decoration:none;border-radius:12px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{background:#fff;padding:3px;font:15px/1.35 Carlito,Lato,"Helvetica Neue",Arial,sans-serif;color:#595F6E}
+/* Tally масштабує висоту рамки разом із шириною, тому на вузьких екранах кнопка займає всю висоту */
+a{display:flex;align-items:center;justify-content:center;height:min(58px,calc(100vh - 6px));background:#0A3087;color:#fff;font-weight:700;font-size:19px;text-decoration:none;border-radius:12px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 a:active{background:#07215E}
-a:focus-visible{outline:3px solid #9DB2E6;outline-offset:1px}
+a:focus-visible{outline:3px solid #9DB2E6;outline-offset:0}
+.how,.qr{display:none}
 @media (hover:hover){a:hover{background:#082668}}
+@media (min-width:480px){
+body{display:flex;gap:28px;align-items:center}
+.act{flex:0 1 380px}
+.how{display:block;margin-top:9px}}
+@media (min-width:620px) and (hover:hover) and (pointer:fine){
+.qr{display:flex;gap:12px;align-items:center;flex:1}
+.qr img{width:126px;height:126px;image-rendering:pixelated;flex:none}}
 </style>
 </head>
 <body>
-<a id="go" target="_blank" rel="noopener" href="https://send.monobank.ua/">Оплатити внесок</a>
+<div class="act"><a id="go" target="_blank" rel="noopener" href="https://send.monobank.ua/">Оплатити внесок</a>
+<p class="how">Apple Pay, Google Pay, Mono Pay або картка будь-якого банку.</p></div>
+<div class="qr" id="qr"></div>
 <script src="../oplata/rekvizyty.js"></script>
 <script>
 const sum = Number(new URLSearchParams(location.search).get("a")), ok = [1100,1750,1850,2500,2600,3250,3350].includes(sum);
 // monobank переводить адресу в нижній регістр, тому кожен байт коментаря кодуємо як %XX
 const pct = s => Array.from(new TextEncoder().encode(s)).map(b => "%" + b.toString(16).toUpperCase().padStart(2, "0")).join("");
 const go = document.getElementById("go");
-go.href = PAY.link + "?" + (ok ? "a=" + sum + "&" : "") + "t=" + pct("Галицькі вечорниці, внесок учасника");
+go.href = PAY.link + "?" + (ok ? "a=" + sum + "&" : "") + "t=" + pct("Галицькі вечорниці");
 if (ok) go.textContent = "Оплатити " + sum + " грн";
+if (matchMedia("(min-width:620px) and (hover:hover) and (pointer:fine)").matches) {
+  const lib = document.createElement("script"); lib.src = "../oplata/qrcode.js"; document.body.append(lib);
+  lib.onload = () => { const qr = qrcode(0, "L"); qr.addData(go.href); qr.make();
+    document.getElementById("qr").innerHTML = qr.createImgTag(4, 0) + "<p>Або наведіть камеру телефону й оплатіть з нього</p>"; };
+}
 </script>
 </body>
 </html>
