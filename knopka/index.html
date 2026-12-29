@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Оплата внеску</title>
+<!-- Кнопка оплати всередині анкети Tally: /knopka/?a=2500. Посилання monobank береться з oplata/rekvizyty.js -->
+<style>
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:#fff;padding:4px}
+a{display:flex;align-items:center;justify-content:center;height:58px;max-width:420px;background:#0A3087;color:#fff;font:700 19px/1.2 Carlito,Lato,"Helvetica Neue",Arial,sans-serif;text-decoration:none;border-radius:12px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a:active{background:#07215E}
+a:focus-visible{outline:3px solid #9DB2E6;outline-offset:1px}
+@media (hover:hover){a:hover{background:#082668}}
+</style>
+</head>
+<body>
+<a id="go" target="_blank" rel="noopener" href="https://send.monobank.ua/">Оплатити внесок</a>
+<script src="../oplata/rekvizyty.js"></script>
+<script>
+const sum = Number(new URLSearchParams(location.search).get("a")), ok = [1100,1750,1850,2500,2600,3250,3350].includes(sum);
+// monobank переводить адресу в нижній регістр, тому кожен байт коментаря кодуємо як %XX
+const pct = s => Array.from(new TextEncoder().encode(s)).map(b => "%" + b.toString(16).toUpperCase().padStart(2, "0")).join("");
+const go = document.getElementById("go");
+go.href = PAY.link + "?" + (ok ? "a=" + sum + "&" : "") + "t=" + pct("Галицькі вечорниці, внесок учасника");
+if (ok) go.textContent = "Оплатити " + sum + " грн";
+</script>
+</body>
+</html>
